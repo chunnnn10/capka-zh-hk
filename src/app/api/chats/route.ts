@@ -300,7 +300,7 @@ export const POST = apiHandler(async (req: Request) => {
   await db.insert(chats).values({
     id,
     userId,
-    title: body.title || "New Chat",
+    title: body.title || null,
     model: body.model,
     projectId: body.projectId,
   }).onConflictDoNothing();

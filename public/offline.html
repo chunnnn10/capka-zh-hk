@@ -126,17 +126,24 @@
           retry: "Спробувати знову",
           checking: "Перевіряємо…",
         },
+        "zh-HK": {
+          server: { title: "服務暫時無法使用", body: "服務稍後就會恢復，請稍候。" },
+          offline: { title: "你已離線", body: "請檢查網絡連線，然後再試。" },
+          retry: "重試",
+          checking: "正在檢查…",
+        },
       };
 
-      // Mirror matchAcceptLanguage (src/i18n/config.ts): first supported primary
-      // subtag of navigator.languages, English default.
+      // Mirror matchLanguageTag (src/i18n/config.ts) without a network request.
       function pickLocale() {
         var langs = navigator.languages && navigator.languages.length
           ? navigator.languages
           : [navigator.language || ""];
         for (var i = 0; i < langs.length; i++) {
-          var primary = String(langs[i]).toLowerCase().split("-")[0];
-          if (dict[primary]) return primary;
+          var parts = String(langs[i]).trim().toLowerCase().replace(/_/g, "-").split("-");
+          if (parts[0] === "en" || parts[0] === "uk") return parts[0];
+          if (parts[0] === "zh" && parts[2] !== "hans" &&
+              ["hant", "hk", "tw", "mo"].includes(parts[1])) return "zh-HK";
         }
         return "en";
       }
@@ -154,6 +161,7 @@
         // "offline" only when the device itself reports no connectivity; an
         // unreachable origin while online is ours to own, not the user's fault.
         var s = t[navigator.onLine ? "server" : "offline"];
+        document.title = s.title + " · Capka";
         titleEl.textContent = s.title;
         bodyEl.textContent = s.body;
       }

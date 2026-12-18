@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { dateLocale } from "@/i18n/config";
 import { useLocale, useTranslations } from "next-intl";
 import { AlertTriangle, CalendarClock, Check, Loader2, Undo2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -205,7 +206,7 @@ export function RunHeader({ automation, createdAt }: { automation: { id: string;
   const via = automation.via === "manual" ? t("run.manual") : automation.via === "webhook" ? t("run.webhook") : t("run.schedule");
   const at = createdAt ? new Date(createdAt) : null;
   const sameDay = at && at.toDateString() === new Date().toDateString();
-  const time = at && new Intl.DateTimeFormat(locale === "uk" ? "uk-UA" : "en-US", sameDay
+  const time = at && new Intl.DateTimeFormat(dateLocale(locale), sameDay
     ? { hour: "numeric", minute: "2-digit" }
     : { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }).format(at);
   return (

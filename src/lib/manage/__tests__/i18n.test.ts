@@ -25,6 +25,12 @@ describe("manage/i18n", () => {
     expect(locValue(t, "org.agent_sandbox", "true", "Enabled")).not.toBe("Enabled"); // shared bool key
   });
 
+  it("localizes management cards and the new language choice", () => {
+    const t = manageT("zh-Hant-HK");
+    expect(loc(t, "control.user_locale.title", "Interface language")).toBe("介面語言");
+    expect(locValue(t, "user.locale", "zh-HK", "zh-HK")).toBe("繁體中文（香港）");
+  });
+
   it("English locale falls back to the in-code literals (no separate en catalog to drift)", () => {
     const t = manageT("en");
     expect(loc(t, "control.user_locale.title", "Interface language")).toBe("Interface language");

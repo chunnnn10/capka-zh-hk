@@ -1,8 +1,9 @@
+import { getTranslator } from "@/lib/i18n/translator";
 import type { AskForm, AskField, AskAnswer } from "./types";
 
 /** Map an MCP elicitation `requestedSchema` (a flat object of primitive props)
  *  onto our form. Per the MCP spec: string/number/integer/boolean/enum only. */
-export function elicitSchemaToForm(requestedSchema: unknown, message?: string): AskForm {
+export function elicitSchemaToForm(requestedSchema: unknown, message?: string, locale?: string): AskForm {
   const s = (requestedSchema ?? {}) as { properties?: Record<string, Record<string, unknown>>; required?: string[] };
   const required = new Set(s.required ?? []);
   const fields: AskField[] = Object.entries(s.properties ?? {}).map(([id, p]) => {
@@ -22,7 +23,7 @@ export function elicitSchemaToForm(requestedSchema: unknown, message?: string): 
   return {
     ...(message ? { title: message } : {}),
     // An empty schema still needs one field so the card renders something to answer.
-    fields: fields.length ? fields : [{ id: "value", label: message ?? "Your answer", kind: "text" }],
+    fields: fields.length ? fields : [{ id: "value", label: message || getTranslator(locale, "chat.ask")("answerLabel"), kind: "text" }],
   };
 }
 

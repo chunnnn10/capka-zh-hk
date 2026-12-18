@@ -1,5 +1,5 @@
 import { eq, asc } from "drizzle-orm";
-import { getTranslations } from "next-intl/server";
+import { getFormatter, getTranslations } from "next-intl/server";
 import { requireActive, apiHandler } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { chats, messages } from "@/lib/db/schema";
@@ -32,12 +32,15 @@ export const GET = apiHandler(async (req, { params }) => {
   const disposition = (ext: string) => contentDisposition(`${base}.${ext}`);
 
   if (format === "markdown") {
+    const fmt = await getFormatter();
+    const user = t("exportUser");
+    const assistant = t("exportAssistant");
     const lines: string[] = [`# ${title}`, ""];
     for (const msg of rows) {
       const ts = msg.createdAt
-        ? new Date(msg.createdAt).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })
+        ? fmt.dateTime(msg.createdAt, { dateStyle: "medium", timeStyle: "short" })
         : "";
-      const label = msg.role === "user" ? "You" : "Assistant";
+      const label = msg.role === "user" ? user : assistant;
       // Through messageText: a reply still streaming has its text only in its parts.
       lines.push(`### ${label}${ts ? ` — ${ts}` : ""}`, "", messageText(msg), "");
     }

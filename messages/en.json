@@ -1,5 +1,6 @@
 {
   "common": {
+    "appDescription": "Self-hosted AI coworker. Give it the work, get the finished files.",
     "decrease": "Decrease",
     "increase": "Increase",
     "skipToContent": "Skip to content",
@@ -200,6 +201,8 @@
     "lookingForTool": "Looking for a suitable tool…"
   },
   "chat": {
+    "exportUser": "You",
+    "exportAssistant": "Assistant",
     "untitled": "New branch",
     "searchChats": "Search branches…",
     "fileType": {
@@ -432,7 +435,8 @@
       "stopped": "Saved, but the assistant couldn't continue.",
       "gone": "This question is no longer current — the conversation has moved on.",
       "yes": "Yes",
-      "no": "No"
+      "no": "No",
+      "answerLabel": "Your answer"
     },
     "workspace": {
       "title": "Files",
@@ -2092,7 +2096,9 @@
       "envHint": "Environment variables (e.g. access keys), if the package needs any. Optional.",
       "localRuns": "Runs in the sandbox",
       "orphaned": "Plugin removed",
-      "orphanedHint": "The plugin that installed this is gone, so nothing can use it. Delete it to tidy up."
+      "orphanedHint": "The plugin that installed this is gone, so nothing can use it. Delete it to tidy up.",
+      "oauthFinished": "Sign-in complete",
+      "oauthCloseWindow": "You can close this window."
     },
     "marketplace": {
       "title": "Marketplace",
@@ -2660,6 +2666,9 @@
     "emailPlaceholder": "you@example.com"
   },
   "telegram": {
+    "commandStart": "Show the welcome message",
+    "commandNew": "Back to your main conversation",
+    "commandModel": "Switch the model for this chat",
     "start": "👋 **Welcome to Capka!**\n\nI'm your AI assistant right here in Telegram — I answer questions and work with text, photos and files.\n\nJust send me a message and I'll get going. This is the same conversation you'll find on Capka's home page.\n\nAlready have a Capka account? Open Capka and connect Telegram in Settings.",
     "startLinked": "👋 **Welcome back!** Your account is already connected.\n\nJust message me and I'll get going. You can send text, photos and files — it's the same conversation as on Capka's home page.",
     "openApp": "🦀 Open Capka",

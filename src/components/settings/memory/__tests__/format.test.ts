@@ -42,6 +42,7 @@ describe("formatSource", () => {
     expect(en).toContain("14");
     expect(uk).toContain("14");
     expect(en).not.toBe(uk);
+    expect(formatSource(source, "zh-HK", t)).toContain("8月14日");
   });
 });
 

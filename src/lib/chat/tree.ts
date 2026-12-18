@@ -392,7 +392,7 @@ export async function forkChat(opts: {
 
   const t = await getTranslations("chat");
   // Forking a main conversation (which has no title) gives an ordinary branch named after it.
-  const sourceTitle = source.kind === "main" ? (await getTranslations("conversation"))("main") : source.title ?? "Chat";
+  const sourceTitle = source.kind === "main" ? (await getTranslations("conversation"))("main") : source.title ?? t("untitled");
   await db.transaction(async (tx) => {
     await tx.insert(chats).values({
       id: newChatId,
@@ -437,7 +437,7 @@ export async function cloneSharedChat(opts: {
   const path = await loadActivePath(source.id, source.activeLeafId ?? null);
   const newChatId = nanoid();
   const t = await getTranslations("chat");
-  const title = `${source.title ?? "Chat"} ${t("copySuffix")}`;
+  const title = `${source.title ?? t("untitled")} ${t("copySuffix")}`;
 
   const idMap = new Map<string, string>();
   const copies = path.map(({ node }) => {

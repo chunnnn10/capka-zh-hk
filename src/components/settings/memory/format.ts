@@ -1,3 +1,4 @@
+import { dateLocale } from "@/i18n/config";
 import type { FactSource } from "@/lib/vault/memory-page";
 
 /**
@@ -8,7 +9,7 @@ import type { FactSource } from "@/lib/vault/memory-page";
 
 /** One day in the reader's language, the single date format on the page. */
 export function formatDay(iso: string, locale: string): string {
-  return new Intl.DateTimeFormat(locale === "uk" ? "uk-UA" : "en-US", { day: "numeric", month: "long" }).format(new Date(iso));
+  return new Intl.DateTimeFormat(dateLocale(locale), { day: "numeric", month: "long" }).format(new Date(iso));
 }
 
 type T = (key: string, values?: Record<string, string | number | Date>) => string;

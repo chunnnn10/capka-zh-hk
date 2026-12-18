@@ -66,7 +66,8 @@ export default function Activity() {
       d.mode ? null : known("field", d.field),
       known("scope", d.scope),
     ].filter(Boolean);
-    return [label, target].filter(Boolean).join(" ") + (extras.length ? ` · ${extras.join(", ")}` : "");
+    const hk = locale === "zh-HK";
+    return [label, target].filter(Boolean).join(hk ? "：" : " ") + (extras.length ? ` · ${extras.join(hk ? "、" : ", ")}` : "");
   };
 
   const day = (iso: string | null) => (iso ? iso.slice(0, 10) : "");

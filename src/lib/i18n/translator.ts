@@ -8,21 +8,20 @@
  * `language_code` we don't ship, like "ru" or "de") resolves to "en".
  */
 import { createTranslator } from "next-intl";
-import { defaultLocale, isLocale, type Locale } from "@/i18n/config";
+import { defaultLocale, matchLanguageTag, type Locale } from "@/i18n/config";
 import en from "../../../messages/en.json";
 import uk from "../../../messages/uk.json";
+import zhHK from "../../../messages/zh-HK.json";
 
-const MESSAGES: Record<Locale, Record<string, unknown>> = { en, uk };
+const MESSAGES: Record<Locale, Record<string, unknown>> = { en, uk, "zh-HK": zhHK };
 
 /**
- * Normalize an arbitrary locale-ish string to a supported locale. Accepts BCP-47
- * tags (Telegram sends `language_code` like "uk", "en-US", "ru") and matches on
- * the primary subtag; everything unsupported falls back to English.
+ * Normalize an arbitrary locale-ish string to a supported locale. Telegram sends
+ * `language_code` values such as "uk", "en-US" or "zh-hk"; traditional Chinese
+ * tags resolve to zh-HK and everything unsupported falls back to English.
  */
 export function toLocale(value: string | null | undefined): Locale {
-  if (!value) return defaultLocale;
-  const primary = value.toLowerCase().split("-")[0];
-  return isLocale(primary) ? primary : defaultLocale;
+  return matchLanguageTag(value) ?? defaultLocale;
 }
 
 /**

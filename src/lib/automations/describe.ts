@@ -1,3 +1,4 @@
+import { dateLocale } from "@/i18n/config";
 import { toForm } from "@/components/settings/automations/schedule-form";
 import type { AutomationTrigger } from "./schedule";
 
@@ -5,7 +6,7 @@ import type { AutomationTrigger } from "./schedule";
  * An automation in plain words — WHEN it runs and WHAT STATE it is in — for the
  * list, the chat card and the run header. Pure (no clock reads but `now`, no
  * cron engine) so the browser can say it on the first frame and a test can pin
- * the wording in both locales.
+ * the wording in each locale.
  *
  * Times read "about 9:00": the scheduler polls every 30 s and the run then waits
  * its turn in the queue, so a run starts within a minute or two of its time. A
@@ -13,12 +14,10 @@ import type { AutomationTrigger } from "./schedule";
  */
 export type Translate = (key: string, values?: Record<string, string | number>) => string;
 
-const tag = (locale: string) => (locale === "uk" ? "uk-UA" : "en-US");
-
 /** "9:00" / "9:00 AM" — the cron's own wall time, no timezone math needed. */
 function clock(time: string, locale: string): string {
   const [h, m] = time.split(":").map(Number);
-  return new Intl.DateTimeFormat(tag(locale), { hour: "numeric", minute: "2-digit", timeZone: "UTC" })
+  return new Intl.DateTimeFormat(dateLocale(locale), { hour: "numeric", minute: "2-digit", timeZone: "UTC" })
     .format(new Date(Date.UTC(2000, 0, 1, h, m)));
 }
 
@@ -32,13 +31,13 @@ export function describeWhen(trigger: AutomationTrigger, t: Translate, locale: s
     case "weekly":
       if (f.weekdays.join(",") === "1,2,3,4,5") return t("when.workdays", { time });
       if (f.weekdays.length === 1) return t(`when.every.w${f.weekdays[0]}`, { time });
-      return t("when.weekly", { days: f.weekdays.map((d) => t(`weekdayShort.w${d}`)).join(", "), time });
+      return t("when.weekly", { days: f.weekdays.map((d) => t(`weekdayShort.w${d}`)).join(locale === "zh-HK" ? "、" : ", "), time });
     case "monthly":
       return t("when.monthly", { day: Number(f.dayOfMonth), time });
     case "once": {
       const [date, hm] = f.at.split("T");
       const [y, mo, d] = date.split("-").map(Number);
-      const day = new Intl.DateTimeFormat(tag(locale), { day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(Date.UTC(y, mo - 1, d)));
+      const day = new Intl.DateTimeFormat(dateLocale(locale), { day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(Date.UTC(y, mo - 1, d)));
       return t("when.once", { date: day, time: clock(hm, locale) });
     }
     case "webhook":
@@ -58,7 +57,7 @@ export function describeWhenLine(a: { trigger: AutomationTrigger; runWhen: strin
 }
 
 /** First letter down, for "Scheduled · every day around 9:00". */
-export const lowerFirst = (s: string, locale: string) => s.charAt(0).toLocaleLowerCase(tag(locale)) + s.slice(1);
+export const lowerFirst = (s: string, locale: string) => s.charAt(0).toLocaleLowerCase(dateLocale(locale)) + s.slice(1);
 
 /** "today at 9:30" / "tomorrow at 9:30" / "Mon, 15 Dec at 9:30", in the owner's zone;
  *  `around` for a run that has not happened yet ("tomorrow around 9:00"). */
@@ -66,9 +65,9 @@ export function describeMoment(iso: string, tz: string | undefined, now: Date, t
   const at = new Date(iso);
   const dayOf = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: tz || undefined }).format(d);
   const diff = Math.round((Date.parse(dayOf(at)) - Date.parse(dayOf(now))) / 86_400_000);
-  const time = new Intl.DateTimeFormat(tag(locale), { hour: "numeric", minute: "2-digit", timeZone: tz || undefined }).format(at);
+  const time = new Intl.DateTimeFormat(dateLocale(locale), { hour: "numeric", minute: "2-digit", timeZone: tz || undefined }).format(at);
   const day = diff === 0 ? t("day.today") : diff === 1 ? t("day.tomorrow") : diff === -1 ? t("day.yesterday")
-    : new Intl.DateTimeFormat(tag(locale), { weekday: "short", day: "numeric", month: "short", timeZone: tz || undefined }).format(at);
+    : new Intl.DateTimeFormat(dateLocale(locale), { weekday: "short", day: "numeric", month: "short", timeZone: tz || undefined }).format(at);
   return t(around ? "day.around" : "day.at", { day, time });
 }
 

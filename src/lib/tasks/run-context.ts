@@ -373,7 +373,7 @@ export async function prepareRun(userId: string, sessionKey: string, payload: Ta
         isToolRemembered: (name) => policy.remembered(name),
         sourceCounter,
         // Lets a connector elicit input from the user mid-tool-call (block-and-poll).
-        elicitContext: { userId, chatId, messageId, origin: payload.origin },
+        elicitContext: { userId, chatId, messageId, locale: user?.locale ?? undefined, origin: payload.origin },
       })
     : empty;
   // The sandbox + MCP clients are now LIVE (stdio MCP servers may hold child

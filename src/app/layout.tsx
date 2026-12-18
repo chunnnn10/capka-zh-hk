@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { GeistMono } from "geist/font/mono";
 import localFont from "next/font/local";
 import { NextIntlClientProvider } from "next-intl";
-import { getLocale } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { clientMessages } from "@/i18n/messages";
 import { Providers, ThemeScript } from "@/components/providers";
 import { Toaster } from "@/components/ui/sonner";
@@ -37,13 +37,12 @@ const onest = localFont({
   display: "swap",
 });
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   // `default` is what an unnamed route shows; `template` wraps whatever a child
   // segment returns, so a page only has to state its own name ("Memory") and the
   // brand suffix is appended once, here. A template never applies to the segment
   // that declares it — hence both fields, or "/" would render "%s · Capka".
   title: { default: "Capka", template: TITLE_TEMPLATE },
-  description: "Self-hosted AI coworker. Give it the work, get the finished files.",
   // iOS ignores the manifest's `display: standalone`; this is what makes the
   // app launch full-screen (no Safari chrome) once added to the home screen.
   // statusBarStyle "default" keeps content below the status bar — safe-area
@@ -61,6 +60,11 @@ export const metadata: Metadata = {
     apple: "/apple-touch-icon.png",
   },
 };
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("common");
+  return { ...baseMetadata, description: t("appDescription") };
+}
 
 // `viewportFit: "cover"` lets the app draw into the notch / home-indicator area
 // so `env(safe-area-inset-*)` becomes non-zero — the chat composer and mobile
@@ -101,7 +105,7 @@ export default async function RootLayout({
     >
       <head>
         <ThemeScript code={THEME_INIT} />
-        <link rel="manifest" href="/manifest.json" />
+        <link rel="manifest" href={`/app.webmanifest?lang=${locale}`} />
       </head>
       <body className="font-sans antialiased" suppressHydrationWarning>
         {/* Scoped, not the whole catalog: this provider serves the signed-out

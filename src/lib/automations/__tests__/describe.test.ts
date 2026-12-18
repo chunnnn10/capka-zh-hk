@@ -1,12 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { createTranslator } from "next-intl";
-import en from "../../../../messages/en.json";
-import uk from "../../../../messages/uk.json";
-import { describeState, describeWhen, describeWhenLine, lowerFirst, type StateInput, type Translate } from "../describe";
+import { getTranslator } from "@/lib/i18n/translator";
+import { describeState, describeWhen, describeWhenLine, lowerFirst, type StateInput } from "../describe";
 import type { AutomationTrigger } from "../schedule";
 
-const tr = (locale: "en" | "uk"): Translate =>
-  createTranslator({ locale, messages: locale === "en" ? en : uk, namespace: "settings.automations" }) as unknown as Translate;
+const tr = (locale: string) => getTranslator(locale, "settings.automations");
 const tz = "Europe/Kyiv";
 const sched = (cron: string): AutomationTrigger => ({ kind: "schedule", cron, timezone: tz });
 
@@ -24,6 +21,11 @@ describe("describeWhen", () => {
   it.each(cases)("%o", (trigger, enText, ukText) => {
     expect(describeWhen(trigger, tr("en"), "en")).toBe(enText);
     expect(describeWhen(trigger, tr("uk"), "uk")).toBe(ukText);
+  });
+  it("uses Hong Kong weekday separators and local time notation", () => {
+    const weekly = describeWhen(sched("0 18 * * 1,3"), tr("zh-HK"), "zh-HK");
+    expect(weekly).toContain("一、三");
+    expect(weekly).toMatch(/下午\s*6:00/);
   });
   it("the run condition rides on the when line", () => {
     const a = { trigger: sched("0 9 * * *"), runWhen: "  there are new invoices " };

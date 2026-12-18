@@ -9,9 +9,10 @@ import { PIN_LIMIT, pinSnippet, type Pin } from "./pin-snippet";
 import type { MessageMeta } from "./contracts";
 import en from "../../../messages/en.json";
 import uk from "../../../messages/uk.json";
+import zhHK from "../../../messages/zh-HK.json";
 
 // What the composer sends for files alone, in whichever language it was sent from.
-const AUTO = [en.chat.hook.processFiles, uk.chat.hook.processFiles];
+const AUTO = [en.chat.hook.processFiles, uk.chat.hook.processFiles, zhHK.chat.hook.processFiles];
 
 /**
  * Messages pinned to the bar under a conversation's header. A pin is the row's own

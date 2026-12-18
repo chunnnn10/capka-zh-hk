@@ -64,15 +64,15 @@ const MAX_TELEGRAM_FILE_BYTES = 20 * 1024 * 1024; // getFile's hard download cap
 // own 60s cap, so admission ends by this plus a minute.
 const FILE_INGEST_MS = ORPHAN_HOLD_AGE_MS / 6;
 
-// The command menu Telegram shows behind the "/" hint. Registered under the
-// default scope — English only, by design: the set is tiny and the menu is the
-// one surface where per-locale upkeep isn't worth it (replies still localize to
-// the user's client language).
-const BOT_COMMANDS = [
-  { command: "start", description: "Show the welcome message" },
-  { command: "new", description: "Back to your main conversation" },
-  { command: "model", description: "Switch the model for this chat" },
-];
+// Translate only the descriptions; Telegram command names stay the same.
+function botCommands(locale: string) {
+  const t = getTranslator(locale, "telegram");
+  return [
+    { command: "start", description: t("commandStart") },
+    { command: "new", description: t("commandNew") },
+    { command: "model", description: t("commandModel") },
+  ];
+}
 
 // Bot replies follow the user's own Telegram client language (falling back to
 // English), so a user never has to configure anything to be understood.
@@ -839,9 +839,13 @@ export async function startBot(): Promise<void> {
     s.polling = true;
     // Drop any previously-registered webhook so getUpdates won't 409.
     await bot.api.deleteWebhook().catch(() => {});
-    // Publish the "/" command menu (English default scope). Best-effort: a hiccup
-    // here must not stop polling.
-    await bot.api.setMyCommands(BOT_COMMANDS).catch(() => {});
+    // Telegram accepts only two-letter codes for menus, not zh-HK. This does
+    // not affect the more specific client language used for individual replies.
+    await Promise.allSettled([
+      bot.api.setMyCommands(botCommands("en")),
+      bot.api.setMyCommands(botCommands("uk"), { language_code: "uk" }),
+      bot.api.setMyCommands(botCommands("zh-HK"), { language_code: "zh" }),
+    ]);
     // bot.start() resolves only when the bot stops, so never await it here.
     void bot.start({
       onStart: (info) => {

@@ -9,6 +9,7 @@ All notable changes to Capka are documented here. Format follows
 > **⚠ Breaking — stop the old platform container before starting this release (no rolling or side-by-side deploy): after migrations `0083`–`0085` an old container on the same database can rename or delete a main conversation.**
 
 ### Added
+- Traditional Chinese (Hong Kong, `zh-HK`) is available in the web interface, admin settings and Telegram. Existing language preferences and the English fallback are unchanged.
 - The conversation header names what a waiting card asks for (the ask card's question, or what an approval would do and in which app), cut to one line.
 - A file tile for a path an earlier reply already showed reads "Updated · HH:MM" ("updated" in a multi-file card), derived from the transcript.
 - System prompt: work-done replies end with one sentence on what was not done or touched; "what do you remember about me" lists memory by topic with a link to `/settings/memory`, which opens in place; quick replies may offer "Not now" / "Now" / "Later".

@@ -1,3 +1,4 @@
+import { getLocale, getTranslations } from "next-intl/server";
 import { auth } from "@modelcontextprotocol/sdk/client/auth.js";
 import { requireSession } from "@/lib/auth";
 import { getAccessibleServer } from "@/lib/mcp/service";
@@ -15,12 +16,14 @@ import { errorText } from "@/lib/errors/message";
  *  Self-determining via window.opener, so one response serves both and the old
  *  full-navigation behavior is unchanged. Values are JSON-encoded and <-escaped
  *  so a connector name can't break out of the inline script. */
-function oauthResultPage(target: string, ok: boolean, name?: string): Response {
+async function oauthResultPage(target: string, ok: boolean, name?: string): Promise<Response> {
+  const [locale, t] = await Promise.all([getLocale(), getTranslations("settings.connectors")]);
+  const text = (value: string) => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;");
   const j = (v: unknown) => JSON.stringify(v ?? null).replace(/</g, "\\u003c");
-  const html = `<!doctype html><html><head><meta charset="utf-8"><title>Sign-in complete</title></head>
+  const html = `<!doctype html><html lang="${locale}"><head><meta charset="utf-8"><title>${text(t("oauthFinished"))}</title></head>
 <body style="font:15px system-ui;margin:2rem;color:#555">
 <script>(function(){try{if(window.opener&&!window.opener.closed){window.opener.postMessage({type:"capka:oauth",ok:${j(ok)},name:${j(name)}},location.origin);window.close();return;}}catch(e){}location.replace(${j(target)});})();</script>
-<p>You can close this window.</p></body></html>`;
+<p>${text(t("oauthCloseWindow"))}</p></body></html>`;
   return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
 }
 

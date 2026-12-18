@@ -19,9 +19,10 @@ const POLL_MS = 500;
  * during a tool call, so this quiet block isn't mistaken for a hung provider. On
  * timeout we return `cancel` and the MCP server's tool call fails gracefully.
  */
-export function makeElicitHandler(ctx: { userId: string; chatId: string; messageId: string; timeoutMs?: number; origin?: import("@/lib/tasks/delivery").TaskOrigin }) {
+export function makeElicitHandler(ctx: import("./client").ElicitContext & { timeoutMs?: number }) {
   return async (request: { params: { message?: string; requestedSchema?: unknown } }) => {
-    const form = elicitSchemaToForm(request.params.requestedSchema, request.params.message);
+    const locale = ctx.locale ?? ctx.origin?.locale;
+    const form = elicitSchemaToForm(request.params.requestedSchema, request.params.message, locale);
     const id = nanoid();
     await db.insert(pendingElicitations).values({
       id, chatId: ctx.chatId, messageId: ctx.messageId, userId: ctx.userId, form,
@@ -42,7 +43,7 @@ export function makeElicitHandler(ctx: { userId: string; chatId: string; message
         if (bot) {
           const { startAskCollection } = await import("@/lib/telegram/ask-collect");
           await startAskCollection(bot, ctx.origin.telegramChatId, {
-            userId: ctx.userId, messageId: ctx.messageId, form, kind: "elicitation", locale: ctx.origin.locale,
+            userId: ctx.userId, messageId: ctx.messageId, form, kind: "elicitation", locale,
             // Expire the Telegram collection on the SAME deadline this handler polls
             // to, so a reply after the tool call gave up isn't captured into a dead row.
             ttlMs: ctx.timeoutMs ?? DEFAULT_TIMEOUT_MS,

@@ -61,6 +61,7 @@ export const POST = apiHandler(async (req: Request) => {
             id: chats.id,
             userId: chats.userId,
             title: chats.title,
+            kind: chats.kind,
             model: chats.model,
             thinkAmount: chats.thinkAmount,
             projectId: chats.projectId,
@@ -201,7 +202,7 @@ export const POST = apiHandler(async (req: Request) => {
     await db.insert(chats).values({
       id: chatId,
       userId,
-      title: "New Chat",
+      title: null,
       model: effectiveModel ?? null,
       thinkAmount: thinkAmount ?? null,
       projectId: effectiveProjectId ?? null,
@@ -238,7 +239,10 @@ export const POST = apiHandler(async (req: Request) => {
 
   // Save user message + update chat title
   if (text) {
-    const isNewChat = !existingChat || existingChat.title === "New Chat";
+    // Null lets each viewer see a localized placeholder. Never auto-title a main
+    // conversation, and keep recognizing the legacy English placeholder.
+    const isNewChat = !existingChat || existingChat.title === "New Chat" ||
+      (existingChat.kind === "branch" && existingChat.title === null && !existingChat.activeLeafId);
     const newUserId = userMessageId || nanoid();
     payload.replyParentId = newUserId;
     // Order matters: the message row must exist before the chat's

@@ -2,13 +2,13 @@ import { z } from "zod";
 import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { users } from "@/lib/db/schema";
-import { locales } from "@/i18n/config";
+import { locales, localeNames } from "@/i18n/config";
 import { isValidTimezone } from "@/lib/timezone";
 import { parseAgentProfile } from "@/lib/agents/profile";
 import { getOrgAgentProfile } from "@/lib/settings";
 import type { Control } from "../types";
 
-const LOCALE_NAMES: Record<string, string> = { en: "English", uk: "Ukrainian" };
+const LOCALE_NAMES: Record<string, string> = { en: "English", uk: "Ukrainian", "zh-HK": localeNames["zh-HK"] };
 
 const locale: Control = {
   id: "user.locale",

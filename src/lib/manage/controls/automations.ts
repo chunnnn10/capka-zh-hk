@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { randomBytes } from "node:crypto";
 import { and, eq } from "drizzle-orm";
+import { dateLocale } from "@/i18n/config";
 import { db } from "@/lib/db";
 import { automations } from "@/lib/db/schema";
 import { nanoid } from "nanoid";
@@ -67,7 +68,7 @@ export function assertMinInterval(trigger: AutomationTrigger, minMinutes: number
  *  confirms concrete DATES (not cron syntax), and sees the frequency they're
  *  about to pay for. */
 export function humanizeSchedule(trigger: AutomationTrigger, locale: string | undefined, after = new Date()) {
-  const fmt = new Intl.DateTimeFormat(locale === "uk" ? "uk-UA" : "en-US", {
+  const fmt = new Intl.DateTimeFormat(dateLocale(locale), {
     weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit",
     // Both kinds carry a timezone now — format the instant in it so the preview
     // shows the wall time the user actually asked for (not the server's UTC).

@@ -20,6 +20,11 @@ describe("elicitSchemaToForm", () => {
     expect(form.fields.find((f) => f.id === "confirmed")?.optional).toBe(true);
   });
 
+  it("localizes only the fallback label, not a connector's question", () => {
+    expect(elicitSchemaToForm({}, undefined, "zh-HK").fields[0].label).toBe("你的回答");
+    expect(elicitSchemaToForm({}, "Which one?", "zh-HK").fields[0].label).toBe("Which one?");
+  });
+
   it("falls back to a single text field for an empty schema", () => {
     const form = elicitSchemaToForm({ type: "object", properties: {} }, "Anything?");
     expect(form.fields).toHaveLength(1);

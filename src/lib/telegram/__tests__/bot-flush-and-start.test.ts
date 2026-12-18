@@ -32,9 +32,10 @@ vi.mock("@/lib/settings", () => ({
   setSetting: vi.fn(async () => {}),
 }));
 const start = vi.hoisted(() => vi.fn(async () => {}));
+const setMyCommands = vi.hoisted(() => vi.fn(async () => {}));
 vi.mock("grammy", () => {
   class Bot {
-    api = { deleteWebhook: vi.fn(async () => {}), setMyCommands: vi.fn(async () => {}) };
+    api = { deleteWebhook: vi.fn(async () => {}), setMyCommands };
     on() { return this; }
     command() { return this; }
     callbackQuery() { return this; }
@@ -90,6 +91,14 @@ describe("a bot.start() that rejects", () => {
 
     await startBot();
     await vi.advanceTimersByTimeAsync(0);
+    expect(setMyCommands).toHaveBeenCalledWith([
+      { command: "start", description: "顯示歡迎訊息" },
+      { command: "new", description: "返回主對話" },
+      { command: "model", description: "切換此對話使用的模型" },
+    ], { language_code: "zh" });
+    expect(setMyCommands).toHaveBeenCalledWith(expect.arrayContaining([
+      { command: "start", description: "Show the welcome message" },
+    ]));
     // The session holding the advisory lock is ended, not parked in the pool.
     expect(client.release).toHaveBeenCalledWith(true);
     expect(start).toHaveBeenCalledTimes(1);

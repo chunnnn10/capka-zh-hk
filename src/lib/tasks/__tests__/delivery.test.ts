@@ -7,6 +7,12 @@ const uk = getTranslator("uk", "telegram");
 const en = getTranslator("en", "telegram");
 
 describe("composeDraft", () => {
+  it("uses Hong Kong copy for a Traditional Chinese Telegram client", () => {
+    const t = getTranslator("zh-Hant", "telegram");
+    expect(composeDraft("", "", { kind: "thinking" }, t)).toEqual({ html: "<tg-thinking>思考中…</tg-thinking>" });
+    expect(t("doneLog", { count: 2, secs: 9 })).toBe("✅ 2 個工具 · 9 秒");
+  });
+
   it("uses a native <tg-thinking> block while reasoning with no answer yet", () => {
     // No reasoning text yet → localized placeholder.
     expect(composeDraft("", "", { kind: "thinking" }, en)).toEqual({ html: "<tg-thinking>thinking…</tg-thinking>" });

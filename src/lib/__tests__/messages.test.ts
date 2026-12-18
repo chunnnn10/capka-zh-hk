@@ -3,6 +3,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import en from "../../../messages/en.json";
 import uk from "../../../messages/uk.json";
+import zhHK from "../../../messages/zh-HK.json";
 import type { PluginEnabledState } from "@/lib/marketplace/service";
 
 /**
@@ -26,8 +27,13 @@ function leaves(node: unknown, prefix = "", out: string[] = []): string[] {
 
 const enKeys = new Set(leaves(en));
 const ukKeys = new Set(leaves(uk));
+const hkKeys = new Set(leaves(zhHK));
 
 describe("message catalogs", () => {
+  it("includes every message and management label in Hong Kong Chinese", () => {
+    expect(hkKeys).toEqual(ukKeys);
+  });
+
   it("translates every English key into Ukrainian", () => {
     // Ukrainian is a first-class locale here, not a later translation pass, so a key added to
     // one catalog and not the other is a defect and not a backlog item.
@@ -35,7 +41,7 @@ describe("message catalogs", () => {
   });
 
   it("has no Ukrainian keys without an English counterpart, outside `manage.`", () => {
-    // `manage.*` is deliberately uk-only: the chat control plane falls back to the in-code
+    // `manage.*` is deliberately translation-only: the chat control plane falls back to the in-code
     // English literal rather than a parallel en catalog that could drift from it
     // (see `manageT`/`loc` and manage/__tests__/i18n.test.ts). Everywhere else, a uk-only key
     // is a rename that only landed on one side.
@@ -47,8 +53,8 @@ describe("message catalogs", () => {
 /**
  * A key nothing renders.
  *
- * The parity checks above see only en↔uk, so a string present in BOTH catalogs and used by
- * NEITHER passes them both. Two shipped that way in one commit: `sensitiveHidden`, which
+ * The parity checks above only compare catalogs, so a string present in ALL catalogs and used by
+ * NONE passes them all. Two shipped that way in one commit: `sensitiveHidden`, which
  * described a behaviour that had just been deliberately removed, and `openChat`, an
  * accessible name for a design that changed before it landed. Dead copy is not free — the
  * first invites someone to restore the behaviour it describes, and both make the catalog a
@@ -136,7 +142,7 @@ describe("no message key without a reader", () => {
 });
 
 /**
- * A label group whose keys are a TypeScript union, checked against both catalogs.
+ * A label group whose keys are a TypeScript union, checked against all catalogs.
  *
  * The `Record<Union, true>` is the load-bearing part: it makes the compiler refuse this file
  * when a member is added to the union, so the new state cannot reach a badge without a label.
@@ -151,13 +157,11 @@ const UNION_LABEL_GROUPS: { path: string; members: Record<string, true> }[] = [
 ];
 
 describe("labels for union-typed values", () => {
-  for (const [locale, msgs] of Object.entries({ en, uk })) {
+  for (const [locale, keys] of Object.entries({ en: enKeys, uk: ukKeys, "zh-HK": hkKeys })) {
     for (const group of UNION_LABEL_GROUPS) {
       it(`${locale} labels every member of ${group.path}`, () => {
-        const keys = locale === "en" ? enKeys : ukKeys;
         const missing = Object.keys(group.members).filter((m) => !keys.has(`${group.path}.${m}`));
         expect(missing, `missing ${locale} labels under ${group.path}`).toEqual([]);
-        expect(msgs).toBeTruthy();
       });
     }
   }

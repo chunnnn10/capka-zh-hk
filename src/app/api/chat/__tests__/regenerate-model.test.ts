@@ -95,6 +95,23 @@ beforeEach(() => {
   enqueueTask.mockReset().mockResolvedValue({ id: "t1", created: true });
 });
 
+describe("POST /api/chat — untitled conversations", () => {
+  it.each([
+    ["branch", null, null, true],
+    ["branch", "New Chat", null, true],
+    ["branch", "自訂標題", null, false],
+    ["main", null, null, false],
+    ["branch", null, "m1", false],
+  ] as const)("auto-title %s with title %s and leaf %s: %s", async (kind, title, activeLeafId, autoTitle) => {
+    const userId = `u-${Math.random()}`;
+    requireRole.mockResolvedValue({ userId, status: "active", role: "user" });
+    rows.chats = [{ id: "c1", userId, kind, title, activeLeafId }];
+    const res = await send({ chatId: "c1", userMessage: "整理報告" });
+    expect(res.status).toBe(200);
+    expect(chatUpdate()?.title).toBe(autoTitle ? "整理報告" : undefined);
+  });
+});
+
 describe("POST /api/chat — a regenerate persists the turn's settings", () => {
   it("writes the newly picked model onto the chat even with no user message", async () => {
     const userId = "u-regen";

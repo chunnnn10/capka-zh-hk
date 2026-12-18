@@ -1,5 +1,6 @@
 import { nanoid } from "nanoid";
 import { and, eq, sql } from "drizzle-orm";
+import { dateLocale } from "@/i18n/config";
 import { db } from "@/lib/db";
 import { automations, chats, messages, telegramLinks, users, tasks } from "@/lib/db/schema";
 import { localDayOf, type AutomationTrigger } from "./schedule";
@@ -293,7 +294,7 @@ export async function fireAutomation(
   // an instruction and so every downstream fold knows the turn carries it.
   const content = event ? `${a.prompt}${event}` : a.prompt;
 
-  const runDate = new Intl.DateTimeFormat(locale === "uk" ? "uk-UA" : "en-US", { day: "numeric", month: "short" }).format(new Date());
+  const runDate = new Intl.DateTimeFormat(dateLocale(locale), { day: "numeric", month: "short" }).format(new Date());
 
   /**
    * ONE transaction, opened by LOCKING the automation row, and everything that

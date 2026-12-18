@@ -26,6 +26,7 @@ describe("manage/controls", () => {
   it("locale control accepts a supported locale and rejects an unknown one", () => {
     const locale = reg.get("user.locale")!;
     expect(locale.schema.safeParse("uk").success).toBe(true);
+    expect(locale.schema.safeParse("zh-HK").success).toBe(true);
     expect(locale.schema.safeParse("de").success).toBe(false);
   });
 

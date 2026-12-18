@@ -2,17 +2,19 @@
 
 import { useEffect } from "react";
 import { buttonVariants } from "@/components/ui/button-variants";
+import { defaultLocale, matchLanguageTag } from "@/i18n/config";
 import "./globals.css";
 
 /**
  * Last resort, for an error in the root layout itself. It replaces that layout, so
- * there is no i18n provider, theme script or font here: the copy is inlined in both
- * languages and picked from the browser, and the colours are the light theme's,
+ * there is no i18n provider, theme script or font here: the copy is inlined in every
+ * language and picked from the browser, and the colours are the light theme's,
  * written out so the page is readable even if the stylesheet is what broke.
  */
 const COPY = {
   en: { title: "Something went wrong", message: "Capka ran into an unexpected problem. Reload the page to try again.", retry: "Reload" },
   uk: { title: "Щось пішло не так", message: "Capka натрапила на неочікувану помилку. Перезавантажте сторінку, щоб спробувати ще раз.", retry: "Перезавантажити" },
+  "zh-HK": { title: "發生錯誤", message: "Capka 遇到未預期的問題。請重新載入頁面再試一次。", retry: "重新載入" },
 } as const;
 
 export default function GlobalError({
@@ -28,7 +30,7 @@ export default function GlobalError({
     console.error(error);
   }, [error]);
 
-  const lang = typeof navigator !== "undefined" && navigator.language?.toLowerCase().startsWith("uk") ? "uk" : "en";
+  const lang = matchLanguageTag(typeof navigator !== "undefined" ? navigator.language : undefined) ?? defaultLocale;
   const t = COPY[lang];
 
   return (

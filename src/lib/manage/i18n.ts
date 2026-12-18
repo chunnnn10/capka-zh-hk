@@ -3,6 +3,7 @@ import { toLocale } from "@/lib/i18n/translator";
 import type { Locale } from "@/i18n/config";
 import en from "../../../messages/en.json";
 import uk from "../../../messages/uk.json";
+import zhHK from "../../../messages/zh-HK.json";
 
 /**
  * The ONE place manage strings are localized. Anti-divergence design:
@@ -14,7 +15,7 @@ import uk from "../../../messages/uk.json";
  *  - Keys are DERIVED from the control/value id here, so renaming an id can't
  *    leave a stale hand-written key behind.
  */
-const MESSAGES: Record<Locale, Record<string, unknown>> = { en, uk };
+const MESSAGES: Record<Locale, Record<string, unknown>> = { en, uk, "zh-HK": zhHK };
 // A sentinel next-intl returns for an untranslated key, distinct from any real
 // translation. Written as an escape (NOT a raw NUL byte, which would make this
 // file read as binary to git diff/blame and choke NUL-averse tooling).

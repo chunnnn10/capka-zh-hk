@@ -15,7 +15,14 @@ vi.mock("@/lib/auth", async (importOriginal) => ({
 vi.mock("@/lib/db/ownership", () => ({
   requireOwned: vi.fn(async () => ({ id: "c1", title: "Plan", model: null, createdAt: null, updatedAt: null })),
 }));
-vi.mock("next-intl/server", () => ({ getTranslations: async () => (k: string) => k }));
+vi.mock("next-intl/server", async () => {
+  const { createFormatter } = await import("next-intl");
+  const { getTranslator } = await import("@/lib/i18n/translator");
+  return {
+    getTranslations: async (ns: string) => getTranslator("zh-HK", ns),
+    getFormatter: async () => createFormatter({ locale: "zh-HK", timeZone: "Asia/Hong_Kong" }),
+  };
+});
 vi.mock("@/lib/db", () => ({
   db: { select: () => ({ from: () => ({ where: () => ({ orderBy: () => ({ limit: async () => rows.value }) }) }) }) },
 }));
@@ -37,6 +44,9 @@ const call = (format: string) =>
 describe("chat export of a reply still streaming", () => {
   it("writes the streamed text into the Markdown", async () => {
     const md = await (await call("markdown")).text();
+    expect(md).toContain("### 你 — 2026年9月30日");
+    expect(md).toContain("### 助理 — 2026年9月30日");
+    expect(md).toContain("下午6:00");
     expect(md).toContain("Draft the memo");
     expect(md).toContain("First half.\n\nSecond half.");
   });
